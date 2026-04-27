@@ -238,15 +238,18 @@ c2ln",
 }
 
 fn agent_identity_auth_for_tests() -> CodexAuth {
-    CodexAuth::AgentIdentity(AgentIdentityAuth::new(AgentIdentityAuthRecord {
-        agent_runtime_id: "agent-runtime-id".to_string(),
-        agent_private_key: "agent-private-key".to_string(),
-        account_id: "account-id".to_string(),
-        chatgpt_user_id: "chatgpt-user-id".to_string(),
-        email: "agent@example.com".to_string(),
-        plan_type: PlanType::Pro,
-        chatgpt_account_is_fedramp: false,
-    }))
+    CodexAuth::AgentIdentity(AgentIdentityAuth::from_record_and_task_id_for_testing(
+        AgentIdentityAuthRecord {
+            agent_runtime_id: "agent-runtime-id".to_string(),
+            agent_private_key: "agent-private-key".to_string(),
+            account_id: "account-id".to_string(),
+            chatgpt_user_id: "chatgpt-user-id".to_string(),
+            email: "agent@example.com".to_string(),
+            plan_type: PlanType::Pro,
+            chatgpt_account_is_fedramp: false,
+        },
+        "task-id".to_string(),
+    ))
 }
 
 #[tokio::test]
