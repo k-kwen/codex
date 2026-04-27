@@ -8322,6 +8322,24 @@ impl ChatWidget {
         Some((100 - remaining).clamp(0, 100))
     }
 
+    fn status_line_context_usage_graph(&self) -> Option<String> {
+        let context_window = self.status_line_context_window_size()?;
+        let used = self.status_line_context_used_percent()?;
+        let filled = if used <= 0 {
+            0
+        } else {
+            ((used + 9) / 10).clamp(0, 10)
+        } as usize;
+        let empty = 10usize.saturating_sub(filled);
+        Some(format!(
+            "[{} ({} context)] {}{} {used}%",
+            self.model_display_name(),
+            format_tokens_compact(context_window),
+            "█".repeat(filled),
+            "░".repeat(empty)
+        ))
+    }
+
     fn status_line_total_usage(&self) -> TokenUsage {
         self.token_info
             .as_ref()

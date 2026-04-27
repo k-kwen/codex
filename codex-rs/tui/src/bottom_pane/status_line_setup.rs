@@ -12,7 +12,7 @@
 //! - Model information (name, reasoning level)
 //! - Directory paths (current dir, project root)
 //! - Git information (branch name)
-//! - Context usage (remaining %, used %, window size)
+//! - Context usage (remaining %, used %, graph, window size)
 //! - Usage limits (5-hour, weekly)
 //! - Session info (thread title, ID, tokens used)
 //! - Application version
@@ -82,6 +82,9 @@ pub(crate) enum StatusLineItem {
     #[strum(to_string = "context-used", serialize = "context-usage")]
     ContextUsed,
 
+    /// Ten-cell graph of context window usage.
+    ContextGraph,
+
     /// Remaining usage on the 5-hour rate limit.
     FiveHourLimit,
 
@@ -132,6 +135,7 @@ impl StatusLineItem {
             StatusLineItem::ContextUsed => {
                 "Percentage of context window used (omitted when unknown)"
             }
+            StatusLineItem::ContextGraph => "Ten-cell context usage graph (omitted when unknown)",
             StatusLineItem::FiveHourLimit => {
                 "Remaining usage on 5-hour usage limit (omitted when unavailable)"
             }
@@ -166,6 +170,7 @@ impl StatusLineItem {
             StatusLineItem::Status => StatusSurfacePreviewItem::Status,
             StatusLineItem::ContextRemaining => StatusSurfacePreviewItem::ContextRemaining,
             StatusLineItem::ContextUsed => StatusSurfacePreviewItem::ContextUsed,
+            StatusLineItem::ContextGraph => StatusSurfacePreviewItem::ContextGraph,
             StatusLineItem::FiveHourLimit => StatusSurfacePreviewItem::FiveHourLimit,
             StatusLineItem::WeeklyLimit => StatusSurfacePreviewItem::WeeklyLimit,
             StatusLineItem::CodexVersion => StatusSurfacePreviewItem::CodexVersion,
@@ -342,6 +347,16 @@ mod tests {
             "context-remaining"
         );
     }
+
+    #[test]
+    fn context_graph_is_selectable_id() {
+        assert_eq!(
+            "context-graph".parse::<StatusLineItem>(),
+            Ok(StatusLineItem::ContextGraph)
+        );
+        assert_eq!(StatusLineItem::ContextGraph.to_string(), "context-graph");
+    }
+
     #[test]
     fn project_name_is_canonical_and_accepts_legacy_ids() {
         assert_eq!(StatusLineItem::ProjectRoot.to_string(), "project-name");
