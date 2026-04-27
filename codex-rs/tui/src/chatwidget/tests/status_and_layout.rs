@@ -1327,6 +1327,34 @@ async fn status_line_legacy_context_usage_renders_context_used_percent() {
 }
 
 #[tokio::test]
+async fn status_line_context_graph_renders_ten_cell_usage_bar() {
+    let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
+    chat.thread_id = Some(ThreadId::new());
+    chat.config.tui_status_line = Some(vec!["context-graph".to_string()]);
+    chat.handle_codex_event(Event {
+        id: "token-usage".into(),
+        msg: EventMsg::TokenCount(TokenCountEvent {
+            info: Some(make_token_info(44_560, 100_000)),
+            rate_limits: None,
+        }),
+    });
+
+    chat.refresh_status_line();
+
+    assert_eq!(
+        status_line_text(&chat),
+        Some(format!(
+            "[{} (100K context)] ████░░░░░░ 37%",
+            chat.model_display_name()
+        ))
+    );
+    assert!(
+        drain_insert_history(&mut rx).is_empty(),
+        "context-graph should remain a valid status line item"
+    );
+}
+
+#[tokio::test]
 async fn status_line_branch_state_resets_when_git_branch_disabled() {
     let (mut chat, _rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
     chat.status_line_branch = Some("main".to_string());
